@@ -51,13 +51,13 @@ robot = MyRobot.robot()
 {:ok, state} = BB.Robot.State.new(robot)
 
 # Define a target position for the end-effector
-target = {0.3, 0.2, 0.1}
+target = BB.Math.Vec3.new(0.3, 0.2, 0.1)
 
-# Solve inverse kinematics
-case BB.IK.FABRIK.solve(robot, state, :end_effector, target) do
+# Solve inverse kinematics for the chain from :base_link to :end_effector
+case BB.IK.FABRIK.solve(robot, state, :base_link, :end_effector, target) do
   {:ok, positions, meta} ->
     # Apply the solved positions to the robot state
-    BB.Robot.State.set_positions(state, positions)
+    BB.Robot.State.set_configurations(state, positions)
     IO.puts("Solved in #{meta.iterations} iterations")
     IO.puts("Final distance to target: #{meta.residual}m")
 
@@ -74,7 +74,7 @@ end
 ### Solving with Options
 
 ```elixir
-BB.IK.FABRIK.solve(robot, state, :end_effector, target,
+BB.IK.FABRIK.solve(robot, state, :base_link, :end_effector, target,
   max_iterations: 100,         # Maximum FABRIK iterations (default: 50)
   tolerance: 0.001,            # Position tolerance in metres (default: 1.0e-4)
   orientation_tolerance: 0.1,  # Orientation tolerance in radians (default: 0.01)
@@ -82,12 +82,12 @@ BB.IK.FABRIK.solve(robot, state, :end_effector, target,
 )
 ```
 
-### Using solve_and_update/5
+### Using solve_and_update/6
 
-For convenience, `solve_and_update/5` solves IK and updates the state in one call:
+For convenience, `solve_and_update/6` solves IK and updates the state in one call:
 
 ```elixir
-case BB.IK.FABRIK.solve_and_update(robot, state, :end_effector, target) do
+case BB.IK.FABRIK.solve_and_update(robot, state, :base_link, :end_effector, target) do
   {:ok, positions, meta} ->
     # State has already been updated
     :ok

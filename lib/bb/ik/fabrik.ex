@@ -28,9 +28,9 @@ defmodule BB.IK.FABRIK do
       # Solve for end-effector to reach target position
       target = Vec3.new(0.4, 0.2, 0.1)
 
-      case BB.IK.FABRIK.solve(robot, state, :end_effector, target) do
+      case BB.IK.FABRIK.solve(robot, state, :base_link, :end_effector, target) do
         {:ok, positions, meta} ->
-          BB.Robot.State.set_configurations(state, configurations)
+          BB.Robot.State.set_configurations(state, positions)
           IO.puts("Solved in \#{meta.iterations} iterations")
 
         {:error, %BB.Error.Kinematics.Unreachable{residual: residual}} ->
