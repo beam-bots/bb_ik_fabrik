@@ -120,7 +120,10 @@ defmodule BB.IK.FABRIK.Tracker do
 
   @doc """
   Update the current target position.
+
+  Returns once the tracker holds the new target, which its next tick solves for.
   """
+  @spec update_target(GenServer.server(), BB.IK.Solver.target()) :: :ok
   def update_target(tracker, target) do
     GenServer.call(tracker, {:update_target, target})
   end
@@ -182,11 +185,7 @@ defmodule BB.IK.FABRIK.Tracker do
 
   @impl GenServer
   def handle_call({:update_target, target}, _from, state) do
-    if state.tracking do
-      {:reply, {:ok, state}, %{state | target: target}}
-    else
-      {:reply, {:error, :not_tracking}, state}
-    end
+    {:reply, :ok, %{state | target: target}}
   end
 
   @impl GenServer
