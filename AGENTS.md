@@ -48,7 +48,7 @@ BB.IK.FABRIK (public API)
 
 - **BB.IK.FABRIK** (`lib/bb/ik/fabrik.ex`) - Main public API implementing `BB.IK.Solver`. Entry points:
   - `solve/6` - Solve IK, returns joint configurations map
-  - `solve_and_update/5` - Solve and update `BB.Robot.State` in-place
+  - `solve_and_update/6` - Solve and update `BB.Robot.State` in-place
 
 - **BB.IK.FABRIK.Chain** (`lib/bb/ik/fabrik/chain.ex`) - Extracts the kinematic chain from `BB.Robot`:
   - `kinematics/1` - the tensor description the solver walks: one row per link,
@@ -86,9 +86,9 @@ robot = MyRobot.robot()
 # Position-only target
 target = Vec3.new(0.3, 0.2, 0.1)
 
-case BB.IK.FABRIK.solve(robot, state, :end_effector, target) do
+case BB.IK.FABRIK.solve(robot, state, :base_link, :end_effector, target) do
   {:ok, positions, meta} ->
-    BB.Robot.State.set_positions(state, positions)
+    BB.Robot.State.set_configurations(state, positions)
     IO.puts("Solved in #{meta.iterations} iterations, residual: #{meta.residual}")
 
   {:error, %BB.Error.Kinematics.Unreachable{residual: residual}} ->
@@ -104,7 +104,7 @@ target = Transform.from_position_quaternion(
   Quaternion.from_axis_angle(Vec3.unit_z(), :math.pi / 4)
 )
 
-case BB.IK.FABRIK.solve(robot, state, :end_effector, target) do
+case BB.IK.FABRIK.solve(robot, state, :base_link, :end_effector, target) do
   {:ok, positions, meta} ->
     IO.puts("Orientation residual: #{meta.orientation_residual} radians")
 

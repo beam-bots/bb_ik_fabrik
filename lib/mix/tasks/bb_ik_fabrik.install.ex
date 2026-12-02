@@ -33,20 +33,34 @@ if Code.ensure_loaded?(Igniter) do
 
     defp notice do
       """
-      bb_ik_fabrik: pass `solver: BB.IK.FABRIK` to BB.Motion calls or MoveTo commands.
+      bb_ik_fabrik: pass `solver: BB.IK.FABRIK` to BB.Motion calls or MoveTo commands,
+      along with the `source_link` the chain starts at. A target is a
+      BB.Math.Vec3, a BB.Math.Transform, or {Vec3, orientation}.
 
       Ad-hoc:
 
-          BB.Motion.move_to(MyRobot, :gripper, target, solver: BB.IK.FABRIK)
-
-      In the DSL:
-
-          command :go_to, BB.Command.MoveTo,
-            link: :gripper,
+          BB.Motion.move_to(MyRobot, :gripper, BB.Math.Vec3.new(0.3, 0.2, 0.1),
+            source_link: :base_link,
             solver: BB.IK.FABRIK
+          )
+
+      As a command, in your robot's `commands` section:
+
+          command :move_to do
+            handler BB.Command.MoveTo
+            argument :target, BB.Math.Vec3, required: true
+            argument :target_link, :atom, default: :gripper
+            argument :source_link, :atom, default: :base_link
+            argument :solver, :atom, default: BB.IK.FABRIK
+          end
+
+      then:
+
+          {:ok, cmd} = MyRobot.move_to(target: BB.Math.Vec3.new(0.3, 0.2, 0.1))
+          {:ok, meta} = BB.Command.await(cmd)
 
       For continuous target tracking, see BB.IK.FABRIK.Tracker — start_link/1
-      into your supervision tree with a target link and update rate.
+      into your supervision tree with a target link, source link and update rate.
       """
     end
   end

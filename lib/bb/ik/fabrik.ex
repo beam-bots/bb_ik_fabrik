@@ -28,9 +28,9 @@ defmodule BB.IK.FABRIK do
       # Solve for end-effector to reach target position
       target = Vec3.new(0.4, 0.2, 0.1)
 
-      case BB.IK.FABRIK.solve(robot, state, :end_effector, target) do
+      case BB.IK.FABRIK.solve(robot, state, :base_link, :end_effector, target) do
         {:ok, positions, meta} ->
-          BB.Robot.State.set_configurations(state, configurations)
+          BB.Robot.State.set_configurations(state, positions)
           IO.puts("Solved in \#{meta.iterations} iterations")
 
         {:error, %BB.Error.Kinematics.Unreachable{residual: residual}} ->
@@ -55,11 +55,11 @@ defmodule BB.IK.FABRIK do
 
   - Serial chains only (no branching topologies)
   - Revolute and prismatic joints (fixed joints are skipped)
-  - Only position targets respect joint axes. An orientation target still solves
-    in point space and fits joint values afterwards, so its result may not
-    correspond to a pose the robot can hold — `meta.reached` says which
+  - Convergence is not guaranteed. A minority of solves exhaust `:max_iterations`
+    and return best-effort positions with `reached: false`; pose targets on a
+    6-DOF arm are the hardest case
   - Constraining costs iterations, so a solve takes tens rather than a handful.
-    `BB.IK.FABRIK.Math.solve_constrained/4` vectorises over a batch axis when
+    `BB.IK.FABRIK.Math.solve_constrained/3` vectorises over a batch axis when
     many chains need solving at once
   """
 

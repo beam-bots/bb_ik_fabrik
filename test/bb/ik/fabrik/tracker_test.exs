@@ -118,7 +118,7 @@ defmodule BB.IK.FABRIK.TrackerTest do
   end
 
   describe "update_target/2" do
-    test "updates the current target" do
+    test "updates the current target and returns `:ok`" do
       start_supervised!(TrackerTestRobot)
 
       {:ok, pid} =
@@ -129,7 +129,7 @@ defmodule BB.IK.FABRIK.TrackerTest do
           initial_target: Vec3.new(0.35, 0.2, 0.0)
         )
 
-      assert {:ok, _state} = Tracker.update_target(pid, Vec3.new(0.3, 0.3, 0.0))
+      assert :ok = Tracker.update_target(pid, Vec3.new(0.3, 0.3, 0.0))
 
       status = Tracker.status(pid)
       assert status.target == Vec3.new(0.3, 0.3, 0.0)

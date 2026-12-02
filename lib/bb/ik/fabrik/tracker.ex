@@ -17,12 +17,12 @@ defmodule BB.IK.FABRIK.Tracker do
         robot: MyRobot,
         target_link: :gripper,
         source_link: :base_link,
-        initial_target: {0.3, 0.2, 0.1},
+        initial_target: BB.Math.Vec3.new(0.3, 0.2, 0.1),
         update_rate: 30
       )
 
       # Update target from vision callback
-      BB.IK.FABRIK.Tracker.update_target(pid, {0.35, 0.25, 0.15})
+      BB.IK.FABRIK.Tracker.update_target(pid, BB.Math.Vec3.new(0.35, 0.25, 0.15))
 
       # Check status
       %{residual: 0.001, tracking: true} = BB.IK.FABRIK.Tracker.status(pid)
@@ -120,7 +120,10 @@ defmodule BB.IK.FABRIK.Tracker do
 
   @doc """
   Update the current target position.
+
+  Returns once the tracker holds the new target, which its next tick solves for.
   """
+  @spec update_target(GenServer.server(), BB.IK.Solver.target()) :: :ok
   def update_target(tracker, target) do
     GenServer.call(tracker, {:update_target, target})
   end
@@ -182,11 +185,7 @@ defmodule BB.IK.FABRIK.Tracker do
 
   @impl GenServer
   def handle_call({:update_target, target}, _from, state) do
-    if state.tracking do
-      {:reply, {:ok, state}, %{state | target: target}}
-    else
-      {:reply, {:error, :not_tracking}, state}
-    end
+    {:reply, :ok, %{state | target: target}}
   end
 
   @impl GenServer
