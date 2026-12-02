@@ -8,7 +8,8 @@ defmodule BB.IK.FABRIK.Tracker do
 
   Runs a periodic IK solve loop, continuously solving for updated targets
   and sending actuator commands. Useful for following moving targets or
-  real-time position control from external sources.
+  real-time position control from external sources. Implements
+  `BB.Motion.Tracker`.
 
   ## Usage
 
@@ -82,6 +83,8 @@ defmodule BB.IK.FABRIK.Tracker do
 
   use GenServer
 
+  @behaviour BB.Motion.Tracker
+
   require Logger
 
   alias BB.IK.FABRIK
@@ -113,6 +116,7 @@ defmodule BB.IK.FABRIK.Tracker do
 
   See module documentation for options.
   """
+  @impl BB.Motion.Tracker
   def start_link(opts) do
     {gen_opts, tracker_opts} = Keyword.split(opts, [:name])
     GenServer.start_link(__MODULE__, tracker_opts, gen_opts)
@@ -123,7 +127,7 @@ defmodule BB.IK.FABRIK.Tracker do
 
   Returns once the tracker holds the new target, which its next tick solves for.
   """
-  @spec update_target(GenServer.server(), BB.IK.Solver.target()) :: :ok
+  @impl BB.Motion.Tracker
   def update_target(tracker, target) do
     GenServer.call(tracker, {:update_target, target})
   end
@@ -131,6 +135,7 @@ defmodule BB.IK.FABRIK.Tracker do
   @doc """
   Get current tracking status.
   """
+  @impl BB.Motion.Tracker
   def status(tracker) do
     GenServer.call(tracker, :status)
   end
@@ -142,6 +147,7 @@ defmodule BB.IK.FABRIK.Tracker do
 
   - `:hold` - Send hold commands to actuators (default: false)
   """
+  @impl BB.Motion.Tracker
   def stop(tracker, opts \\ []) do
     GenServer.call(tracker, {:stop, opts})
   end
