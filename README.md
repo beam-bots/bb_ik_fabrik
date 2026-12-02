@@ -36,7 +36,7 @@ Add `bb_ik_fabrik` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:bb_ik_fabrik, "~> 0.8.1"}
+    {:bb_ik_fabrik, "~> 0.9.0"}
   ]
 end
 ```
