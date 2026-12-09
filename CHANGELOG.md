@@ -11,6 +11,15 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v0.9.1](https://github.com/beam-bots/bb_ik_fabrik/compare/v0.9.0...v0.9.1) (2026-12-09)
+
+
+
+
+### Improvements:
+
+* declare `BB.Motion.Tracker` on `BB.IK.FABRIK.Tracker` (#159) by James Harton
+
 ## [v0.9.0](https://github.com/beam-bots/bb_ik_fabrik/compare/v0.8.1...v0.9.0) (2026-12-02)
 ### Breaking Changes:
 
